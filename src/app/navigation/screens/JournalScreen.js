@@ -1,14 +1,22 @@
 import * as React from 'react'
-import {View, Text} from 'react-native';
+import {View, Text, StyleSheet} from 'react-native';
 
 export default function JournalScreen ({navigation}){
   return(
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center'}}>
-    <Text
-
-     onPress={() => navigation.navigate('Home')}
-      style={{fontSize: 26, fontWeight: 'bold'}}>Journal Screen</Text>
-
-    </View>
+  <View style={styles.header}>
+      <Text style={styles.title}>My Journal</Text>
+      </View>
   );
 }
+// Header styling for 'Journal' screen
+const styles = StyleSheet.create({
+  header: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 12,
+  },
+  title: {
+    fontSize:24,
+    fontWeight: 'bold',
+  },
+});

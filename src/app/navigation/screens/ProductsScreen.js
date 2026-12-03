@@ -14,7 +14,7 @@ export default function ProductsScreen ({navigation}){
   );
 }
 
-// Header styling for 'Profile' screen
+// Header styling for 'Products' screen
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 20,
