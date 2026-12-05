@@ -4,11 +4,11 @@ import {View, Text, StyleSheet} from 'react-native';
 export default function ProductsScreen ({navigation}){
   return(
 
-
+     <View style={{ flex: 1, backgroundColor: '#c0c79e'}}>
     <View style={styles.header}>
     <Text style={styles.title}>My Products</Text>
     </View>
-  
+    </View>
   
 
   );
@@ -25,4 +25,5 @@ const styles = StyleSheet.create({
     fontSize:24,
     fontWeight: 'bold',
   },
+  
 });
