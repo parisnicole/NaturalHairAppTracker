@@ -1,9 +1,72 @@
 import * as React from 'react'
-import {View, Text, StyleSheet} from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import {View, Text, StyleSheet, Pressable} from 'react-native';
 import {useFonts, PlayfairDisplay_400Regular, PlayfairDisplay_700Bold }from '@expo-google-fonts/playfair-display';
+import {hairProfile} from '../../../data/profileData';
 
 export default function ProfileScreen ({navigation}){
+const [selectedHairTypes, setSelectedHairTypes] = React.useState([]);
+const [selectedHairPorosity, setSelectedHairPorosity] = React.useState([]);
+const [selectedHairDensity, setSelectedHairDensity] = React.useState([]);
+const [selectedHairGoals, setSelectedHairGoals] = React.useState([]);
+const [selectedHairLengthGoal, setSelectedHairLengthGoal] = React.useState([]);
+const [selectedHairConcerns, setSelectedHairConcerns] = React.useState([]);
+
+const [hairTypeDropdownOpen, setHairTypeDropdownOpen] = React.useState(false);
+const [porosityDropdownOpen, setPorosityDropdownOpen] = React.useState(false);
+const [hairDensityDropdownOpen, setHairDensityDropdownOpen] = React.useState(false);
+const [hairGoalsDropdownOpen, setHairGoalsDropdownOpen] = React.useState(false);
+const [hairLengthGoalDropdownOpen, setHairLengthGoalDropdownOpen] = React.useState(false);
+const [hairConcernsDropdownOpen, setHairConcernsDropdownOpen] = React.useState(false);
+
+
+
+// Toggle selecting for dropdown menu
+const toggleHairType = (type) => {
+  if (selectedHairTypes.includes(type)) {
+    setSelectedHairTypes(selectedHairTypes.filter(item => item !== type));
+  } else {
+    setSelectedHairTypes([...selectedHairTypes, type]);
+  }
+};
+const toggleHairPorosity = (type) => {
+  if (selectedHairPorosity.includes(type)) {
+    setSelectedHairPorosity(selectedHairPorosity.filter(item => item !== type));
+  } else {
+    setSelectedHairPorosity([...selectedHairPorosity, type]);
+  }
+};
+
+const toggleHairDensity = (type) => {
+  if (selectedHairDensity.includes(type)) {
+    setSelectedHairDensity(selectedHairDensity.filter(item => item !== type));
+  } else {
+    setSelectedHairDensity([...selectedHairDensity, type]);
+  }
+};
+
+const toggleHairGoals = (type) => {
+  if (selectedHairGoals.includes(type)) {
+    setSelectedHairGoals(selectedHairGoals.filter(item => item !== type));
+  } else {
+    setSelectedHairGoals([...selectedHairGoals, type]);
+  }
+};
+
+const toggleHairLengthGoal = (type) => {
+  if (selectedHairLengthGoal.includes(type)) {
+    setSelectedHairLengthGoal(selectedHairLengthGoal.filter(item => item !== type));
+  } else {
+    setSelectedHairLengthGoal([...selectedHairLengthGoal, type]);
+  }
+};
+
+const toggleHairConcerns = (type) => {
+  if (selectedHairConcerns.includes(type)) {
+    setSelectedHairConcerns(selectedHairConcerns.filter(item => item !== type));
+  } else {
+    setSelectedHairConcerns([...selectedHairConcerns, type]);
+  }
+};
 
   // Load custom fonts
   const [fontsLoaded] = useFonts({
@@ -18,16 +81,173 @@ export default function ProfileScreen ({navigation}){
 
 
 
+return (
+  <View style={{ flex: 1, backgroundColor: '#c0c79e' }}>
+    <View style={styles.header}>
+      <Text style={styles.title}>My Profile</Text>
+  
+{/* Dropdown menu for hair type */}
+<Pressable onPress={() => setHairTypeDropdownOpen(!hairTypeDropdownOpen)}>
+  <View style={styles.dropdownRow}>
+    <Text style={styles.dropdownTitle}>Hair Type:</Text>
+    <Text style={styles.selectedText}>
+      {selectedHairTypes.length > 0
+        ? selectedHairTypes.join(', ')
+        : 'Select Hair Type'}
+    </Text>
+  </View>
+</Pressable>
 
-  return(
-        <View style={{ flex: 1, backgroundColor: '#c0c79e'}}>
-        <View style={styles.header}>
-        <Text style={styles.title}>My Profile</Text>
-        </View>
-        </View>
-      
-  );
-}
+{hairTypeDropdownOpen && (
+  <View>
+    {hairProfile.hairType.map((type) => (
+      <Pressable key={type} onPress={() => toggleHairType(type)}>
+        <Text style={styles.dropdownOption}>
+          {selectedHairTypes.includes(type) ? `✓ ${type}` : type}
+        </Text>
+      </Pressable>
+    ))}
+  </View>
+)}
+
+
+  {/* Dropdown menu for hair porosity */}
+     <Pressable onPress={() => setPorosityDropdownOpen(!porosityDropdownOpen)}>
+     <View style={styles.dropdownRow}>
+    <Text style={styles.dropdownTitle}>Hair Porosity:</Text>
+    <Text style={styles.selectedText}>
+      {selectedHairPorosity || 'Select Hair Porosity'}
+    </Text>
+  </View>
+</Pressable>
+
+{porosityDropdownOpen && (
+  <View>
+    {hairProfile.hairPorosity.map((type) => (
+      <Pressable
+        key={type}
+        onPress={() => toggleHairPorosity(type)}
+      >
+         <Text style={styles.dropdownOption}>
+          {selectedHairPorosity.includes(type) ? `✓ ${type}` : type}
+         </Text>
+      </Pressable>
+    ))}
+  </View>
+)}
+
+ {/* Dropdown menu for hair density */}
+     <Pressable onPress={() => setHairDensityDropdownOpen(!hairDensityDropdownOpen)}>
+     <View style={styles.dropdownRow}>
+    <Text style={styles.dropdownTitle}>Hair Density:</Text>
+    <Text style={styles.selectedText}>
+      {selectedHairDensity || 'Select Hair Density'}
+    </Text>
+  </View>
+</Pressable>
+
+{hairDensityDropdownOpen && (
+  <View>
+    {hairProfile.hairDensity.map((type) => (
+      <Pressable
+        key={type}
+        onPress={() => toggleHairDensity(type)}
+      >
+         <Text style={styles.dropdownOption}>
+          {selectedHairDensity.includes(type) ? `✓ ${type}` : type}
+         </Text>
+      </Pressable>
+    ))}
+  </View>
+)}
+
+ {/* Dropdown menu for hair goals */}
+ <Text style={styles.titleheader}>My Goals</Text>
+     <Pressable onPress={() => setHairGoalsDropdownOpen(!hairGoalsDropdownOpen)}>
+      <View style={styles.dropdownRow}>
+    <Text style={styles.dropdownTitle}>Hair Goals:</Text>
+    <Text style={styles.selectedText}>
+      {selectedHairGoals.length > 0
+        ? selectedHairGoals.join(', ')
+        : 'Select Hair Goals'}
+    </Text>
+  </View>
+</Pressable>
+
+{hairGoalsDropdownOpen && (
+  <View>
+    {hairProfile.hairGoals.map((type) => (
+      <Pressable
+        key={type}
+        onPress={() => toggleHairGoals(type)}
+      >
+         <Text style={styles.dropdownOption}>
+          {selectedHairGoals.includes(type) ? `✓ ${type}` : type}
+         </Text>
+      </Pressable>
+    ))}
+  </View>
+)}
+
+ {/* Dropdown menu for hair length goal */}
+     <Pressable onPress={() => setHairLengthGoalDropdownOpen(!hairLengthGoalDropdownOpen)}>
+     <View style={styles.dropdownRow}>
+    <Text style={styles.dropdownTitle}>Hair Length Goal:</Text>
+    <Text style={styles.selectedText}>
+      {selectedHairLengthGoal || 'Select Hair Length Goal'}
+    </Text>
+  </View>
+</Pressable>
+
+{hairLengthGoalDropdownOpen && (
+  <View>
+    {hairProfile.hairLengthGoal.map((type) => (
+      <Pressable
+        key={type}
+        onPress={() => toggleHairLengthGoal(type)}
+      >
+         <Text style={styles.dropdownOption}>
+          {selectedHairLengthGoal.includes(type) ? `✓ ${type}` : type}
+         </Text>
+      </Pressable>
+    ))}
+  </View>
+)}
+
+ {/* Dropdown menu for hair concerns */}
+ <Text style={styles.titleheader}>My Concerns</Text>
+     <Pressable onPress={() => setHairConcernsDropdownOpen(!hairConcernsDropdownOpen)}>
+     <View style={styles.dropdownRow}>
+    <Text style={styles.dropdownTitle}>Hair Concerns:</Text>
+    <Text style={styles.selectedText}>
+      {selectedHairConcerns.length > 0
+        ? selectedHairConcerns.join(', ')
+        : 'Select Hair Concerns'}
+    </Text>
+  </View>
+</Pressable>
+
+{hairConcernsDropdownOpen && (
+  <View>
+    {hairProfile.hairConcerns.map((type) => (
+      <Pressable
+        key={type}
+        onPress={() => toggleHairConcerns(type)}
+      >
+         <Text style={styles.dropdownOption}>
+          {selectedHairConcerns.includes(type) ? `✓ ${type}` : type}
+         </Text>
+      </Pressable>
+    ))}
+  </View>
+)}
+
+
+
+     
+    </View>
+  </View>
+)};
 
 
 // Header styling for 'Profile' screen
@@ -47,11 +267,39 @@ const styles = StyleSheet.create({
 
   // Title 
   title: {
-    fontSize:24,
+    fontSize: 30,
     fontWeight: 'bold',
     fontFamily: 'PlayfairDisplay_700Bold',
   },
 
+  titleheader: {
+    fontSize:20,
+    fontWeight: 'bold',
+    fontFamily: 'PlayfairDisplay_700Bold',
+  },
+
+ // Dropdown title styling
+  dropdownTitle: {
+  fontSize: 20,
+  fontFamily: 'PlayfairDisplay_400Regular',
+},
+
+// Drop down options styling
+dropdownOption: {
+  fontSize: 16,
+},
+
+dropdownRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  paddingVertical: 12,
+},
+
+selectedText: {
+  fontSize: 16,
+  color: '#526342',
+},
 
 
 });
