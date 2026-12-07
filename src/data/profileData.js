@@ -8,6 +8,6 @@ hairGoals: ["Length retention", "Reduce breakage", "Curl definition", "Moisture"
 hairLengthGoal: ["Ear Length", "Neck Length", "Shoulder Length", "Arm Pit Length", "Mid-Back Length", "Waist Length", "Hip Length"],
 hairConcerns: ["Dryness", "Breakage", "Frizz", "Tangles", "Scalp Concerns"]
 
-}
+};
 
 export default hairProfile;

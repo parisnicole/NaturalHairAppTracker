@@ -1,14 +1,15 @@
 import * as React from 'react'
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {View, Text, StyleSheet, Pressable, ScrollView} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFonts, PlayfairDisplay_400Regular, PlayfairDisplay_700Bold }from '@expo-google-fonts/playfair-display';
 import {hairProfile} from '../../../data/profileData';
 
 export default function ProfileScreen ({navigation}){
 const [selectedHairTypes, setSelectedHairTypes] = React.useState([]);
-const [selectedHairPorosity, setSelectedHairPorosity] = React.useState([]);
-const [selectedHairDensity, setSelectedHairDensity] = React.useState([]);
+const [selectedHairPorosity, setSelectedHairPorosity] = React.useState('');
+const [selectedHairDensity, setSelectedHairDensity] = React.useState('');
 const [selectedHairGoals, setSelectedHairGoals] = React.useState([]);
-const [selectedHairLengthGoal, setSelectedHairLengthGoal] = React.useState([]);
+const [selectedHairLengthGoal, setSelectedHairLengthGoal] = React.useState('');
 const [selectedHairConcerns, setSelectedHairConcerns] = React.useState([]);
 
 const [hairTypeDropdownOpen, setHairTypeDropdownOpen] = React.useState(false);
@@ -19,6 +20,24 @@ const [hairLengthGoalDropdownOpen, setHairLengthGoalDropdownOpen] = React.useSta
 const [hairConcernsDropdownOpen, setHairConcernsDropdownOpen] = React.useState(false);
 
 
+const selectHairPorosity = (type) => {
+  setSelectedHairPorosity(type);
+  setPorosityDropdownOpen(false);
+};
+
+const selectHairDensity = (type) => {
+  setSelectedHairDensity(type);
+  setHairDensityDropdownOpen(false);
+}
+
+const selectHairLengthGoal = (type) => {
+  setSelectedHairLengthGoal(type);
+  setHairLengthGoalDropdownOpen(false);
+}
+
+
+
+
 
 // Toggle selecting for dropdown menu
 const toggleHairType = (type) => {
@@ -26,21 +45,6 @@ const toggleHairType = (type) => {
     setSelectedHairTypes(selectedHairTypes.filter(item => item !== type));
   } else {
     setSelectedHairTypes([...selectedHairTypes, type]);
-  }
-};
-const toggleHairPorosity = (type) => {
-  if (selectedHairPorosity.includes(type)) {
-    setSelectedHairPorosity(selectedHairPorosity.filter(item => item !== type));
-  } else {
-    setSelectedHairPorosity([...selectedHairPorosity, type]);
-  }
-};
-
-const toggleHairDensity = (type) => {
-  if (selectedHairDensity.includes(type)) {
-    setSelectedHairDensity(selectedHairDensity.filter(item => item !== type));
-  } else {
-    setSelectedHairDensity([...selectedHairDensity, type]);
   }
 };
 
@@ -68,6 +72,54 @@ const toggleHairConcerns = (type) => {
   }
 };
 
+
+  // User Profile (object)
+const saveProfile = async () => {
+const profile = {
+  hairType: selectedHairTypes,
+  hairPorosity: selectedHairPorosity,
+  hairDensity: selectedHairDensity,
+  hairGoals: selectedHairGoals,
+  hairLengthGoal: selectedHairLengthGoal,
+  hairConcerns: selectedHairConcerns,
+};
+
+ try {
+    const profileJSON = JSON.stringify(profile);
+
+    await AsyncStorage.setItem('hairProfile', profileJSON);
+
+    console.log('Profile saved successfully!');
+  } catch (error) {
+    console.log('Error saving profile:', error);
+  }
+};
+
+const loadProfile = async () => {
+  try {
+    const savedProfile = await AsyncStorage.getItem('hairProfile');
+
+    if (savedProfile !== null) {
+      const profile = JSON.parse(savedProfile);
+  setSelectedHairTypes(profile.hairType);
+  setSelectedHairPorosity(profile.hairPorosity);
+  setSelectedHairDensity(profile.hairDensity);
+  setSelectedHairGoals(profile.hairGoals);
+  setSelectedHairLengthGoal(profile.hairLengthGoal);
+  setSelectedHairConcerns(profile.hairConcerns);
+
+      console.log(profile);
+    }
+  } catch (error) {
+    console.log('Error loading profile:', error);
+  }
+};
+
+// Load saved information from Profile
+React.useEffect(() => {
+  loadProfile();
+}, []);
+
   // Load custom fonts
   const [fontsLoaded] = useFonts({
     PlayfairDisplay_400Regular,
@@ -79,10 +131,8 @@ const toggleHairConcerns = (type) => {
     return null;
   }
 
-
-
 return (
-  <View style={{ flex: 1, backgroundColor: '#c0c79e' }}>
+  <ScrollView style={{ flex: 1, backgroundColor: '#c0c79e' }}>
     <View style={styles.header}>
       <Text style={styles.title}>My Profile</Text>
   
@@ -126,10 +176,10 @@ return (
     {hairProfile.hairPorosity.map((type) => (
       <Pressable
         key={type}
-        onPress={() => toggleHairPorosity(type)}
+        onPress={() => selectHairPorosity(type)}
       >
          <Text style={styles.dropdownOption}>
-          {selectedHairPorosity.includes(type) ? `✓ ${type}` : type}
+          {selectedHairPorosity === type ? `✓ ${type}` : type}
          </Text>
       </Pressable>
     ))}
@@ -151,10 +201,11 @@ return (
     {hairProfile.hairDensity.map((type) => (
       <Pressable
         key={type}
-        onPress={() => toggleHairDensity(type)}
+        onPress={() => selectHairDensity(type)}
       >
-         <Text style={styles.dropdownOption}>
-          {selectedHairDensity.includes(type) ? `✓ ${type}` : type}
+          <Text style={styles.dropdownOption}>
+          {selectedHairDensity === type ? `✓ ${type}` : type}
+         
          </Text>
       </Pressable>
     ))}
@@ -204,10 +255,10 @@ return (
     {hairProfile.hairLengthGoal.map((type) => (
       <Pressable
         key={type}
-        onPress={() => toggleHairLengthGoal(type)}
+        onPress={() => selectHairLengthGoal(type)}
       >
          <Text style={styles.dropdownOption}>
-          {selectedHairLengthGoal.includes(type) ? `✓ ${type}` : type}
+          {selectedHairLengthGoal === type ? `✓ ${type}` : type}
          </Text>
       </Pressable>
     ))}
@@ -242,12 +293,16 @@ return (
   </View>
 )}
 
+{/* Save button */}
+<Pressable style={styles.saveButton}
+onPress={saveProfile} >
 
-
-     
+<Text style={styles.saveButtonText}>Save</Text>
+</Pressable>   
     </View>
-  </View>
-)};
+  </ScrollView>
+);
+}
 
 
 // Header styling for 'Profile' screen
@@ -298,7 +353,22 @@ dropdownRow: {
 
 selectedText: {
   fontSize: 16,
-  color: '#526342',
+  color: '#312b36',
+},
+
+// Save button styling
+saveButton: {
+  backgroundColor: '#989a71',
+  padding: 14,
+  borderRadius: 10,
+  alignItems: 'center',
+  marginTop: 20,
+},
+
+saveButtonText: {
+  color: 'white',
+  fontSize: 16,
+  fontWeight: 'bold',
 },
 
 
