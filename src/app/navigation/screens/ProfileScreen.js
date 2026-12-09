@@ -354,6 +354,7 @@ dropdownRow: {
 selectedText: {
   fontSize: 16,
   color: '#312b36',
+    flexShrink: 1,
 },
 
 // Save button styling
