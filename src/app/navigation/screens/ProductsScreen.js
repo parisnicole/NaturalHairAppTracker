@@ -4,6 +4,7 @@ import {
 import { Pressable, StyleSheet, Text, View, ScrollView } from "react-native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 export default function ProductsScreen({ navigation }) {
 
@@ -61,6 +62,7 @@ useFocusEffect(
   <Text style={styles.addProductButtonText}>
     + Add New Product
 </Text>
+
 </Pressable>
  <Text style={styles.categoriesHeading}>Categories</Text>
  
@@ -110,6 +112,12 @@ useFocusEffect(
                   {product.productNotes}
                 </Text>
               ) : null}
+          {/* Delete Button (trashcan icon) */}
+                 <Pressable
+              style={styles.deleteProductButton}>
+             <Ionicons name="trash" size={26} color="red" />
+
+            </Pressable>
             </View>
           ))
         )}
@@ -223,5 +231,11 @@ emptyMessage: {
   fontSize: 15,
   color: '#444444',
   marginTop: 5,
+},
+
+// Delete product button
+deleteProductButton: {
+alignSelf: 'flex-end',
+padding: 3,
 },
 });
