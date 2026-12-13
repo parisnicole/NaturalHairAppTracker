@@ -1,8 +1,36 @@
+import React, { useState, useCallback } from 'react';
 import {
   PlayfairDisplay_400Regular,PlayfairDisplay_700Bold, useFonts,} from "@expo-google-fonts/playfair-display";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, ScrollView } from "react-native";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function ProductsScreen({ navigation }) {
+
+  const [products, setProducts] = useState([]);
+
+useFocusEffect(
+  useCallback(() => {
+    const loadProducts = async () => {
+      try {
+        const storedProducts = await AsyncStorage.getItem(
+          '@natural_hair_products'
+        );
+
+        if (storedProducts !== null) {
+          setProducts(JSON.parse(storedProducts));
+        } else {
+          setProducts([]);
+        }
+      } catch (error) {
+        console.log('Error loading products:', error);
+      }
+    };
+
+    loadProducts();
+  }, [])
+);
+
   // Loads custom fonts
   const [fontsLoaded] = useFonts({
     PlayfairDisplay_400Regular,
@@ -15,10 +43,15 @@ export default function ProductsScreen({ navigation }) {
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>My Products</Text>
-      </View>
+        <Text style={styles.subheader}>Keep track of your natural hair care collection.</Text>
+         
+    </View>
+  
+
+      
 
       {/* Add Product button */}
      <Pressable
@@ -26,18 +59,74 @@ export default function ProductsScreen({ navigation }) {
   onPress={() => navigation.navigate('AddProductForm')}
 >
   <Text style={styles.addProductButtonText}>
-    + Add Product
+    + Add New Product
 </Text>
 </Pressable>
-    </View>
+ <Text style={styles.categoriesHeading}>Categories</Text>
+ 
+ <View style={styles.categoryContainer}>
+   <View style={styles.categoryItem}>
+  <Text style={styles.categoryText}>Shampoo</Text>
+  </View>
+   <View style={styles.categoryItem}>
+  <Text style={styles.categoryText}>Conditioner</Text>
+  </View>
+  <View style={styles.categoryItem}>
+  <Text style={styles.categoryText}>Styling Products</Text>
+  </View>
+  <View style={styles.categoryItem}>
+  <Text style={styles.categoryText}>Oils</Text>
+  </View>
+   <View style={styles.categoryItem}>
+  <Text style={styles.categoryText}>Heat Protectant</Text>
+  </View>
+</View>
+
+ {/* Saved Products */}
+      <Text style={styles.productsHeading}>My Collection</Text>
+
+      <View style={styles.productList}>
+        {products.length === 0 ? (
+          <Text style={styles.emptyMessage}>
+            No products added yet. Start building your collection!
+          </Text>
+        ) : (
+          products.map((product) => (
+            <View key={product.id} style={styles.productCard}>
+              <Text style={styles.productName}>
+                {product.productName}
+              </Text>
+
+              <Text style={styles.productBrand}>
+                {product.brandName}
+              </Text>
+
+              <Text style={styles.productCategory}>
+                {product.selectedCategory || 'Uncategorized'}
+              </Text>
+
+              {product.productNotes ? (
+                <Text style={styles.productNotes}>
+                  {product.productNotes}
+                </Text>
+              ) : null}
+            </View>
+          ))
+        )}
+      </View>
+
+    </ScrollView>
   );
 }
+
+
 
 // Products screen styling
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#c0c79e",
+    padding: 20,
   },
 
   header: {
@@ -47,14 +136,15 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: 24,
+    fontSize: 30,
     fontFamily: "PlayfairDisplay_700Bold",
   },
 
   // Add product button styling
   addProductButton: {
     backgroundColor: "#8FA382",
-    padding: 30,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
     borderRadius: 10,
     alignItems: "center",
     alignSelf: "flex-end",
@@ -66,4 +156,72 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
   },
+
+  categoriesHeading: {
+  fontSize: 22,
+  fontWeight: 'bold',
+  marginBottom: 8,
+},
+
+categoryContainer: {
+   flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: 8,
+  marginTop: 10,
+},
+categoryItem: {
+  backgroundColor: '#F5EAF0',
+  paddingVertical: 8,
+  paddingHorizontal: 12,
+  borderRadius: 20,
+},
+categoryText: {
+  fontSize: 14,
+  color: '#000000',
+},
+productsHeading: {
+  fontSize: 22,
+  fontWeight: 'bold',
+  marginTop: 25,
+  marginBottom: 12,
+},
+
+productList: {
+  gap: 12,
+  marginTop: 5,
+},
+
+productCard: {
+  backgroundColor: '#FAF9F6',
+  padding: 15,
+  borderRadius: 12,
+},
+
+productName: {
+  fontSize: 18,
+  fontWeight: 'bold',
+},
+
+productBrand: {
+  fontSize: 15,
+  color: '#666666',
+  marginTop: 3,
+},
+
+productCategory: {
+  fontSize: 14,
+  color: '#657A5C',
+  marginTop: 5,
+},
+
+productNotes: {
+  fontSize: 14,
+  marginTop: 8,
+},
+
+emptyMessage: {
+  fontSize: 15,
+  color: '#444444',
+  marginTop: 5,
+},
 });

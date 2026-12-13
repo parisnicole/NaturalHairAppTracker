@@ -305,6 +305,7 @@ onPress={saveProfile} >
 }
 
 
+
 // Header styling for 'Profile' screen
 const styles = StyleSheet.create({
 

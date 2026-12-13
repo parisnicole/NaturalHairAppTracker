@@ -1,11 +1,25 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Pressable, Alert } from 'react-native';
 import {
   PlayfairDisplay_400Regular,PlayfairDisplay_700Bold, useFonts,} from "@expo-google-fonts/playfair-display";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export default function AddProductForm() {
+
+
+const categories = [
+  'Shampoo',
+  'Conditioner',
+  'Leave-in Conditioner',
+  'Styling Products',
+  'Oils',
+  'Heat Protectant',
+];
+
+export default function AddProductForm({ navigation }) {
   const [productName, setProductName] = useState('');
   const [brandName, setBrandName] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [dropdownVisible, setDropdownVisible] = useState(false);
   const [productNotes, setProductNotes] = useState('');
 
  // Loads custom fonts
@@ -19,10 +33,55 @@ export default function AddProductForm() {
     return null;
   }
 
+ // Save button 
+const handleSave = async () => {
+  // Check that required fields are filled in
+  if (!productName.trim() || !brandName.trim()) {
+    Alert.alert('Missing information', 'Please enter a product name and brand.');
+    return;
+  }
+
+  try {
+    // Get products that are already saved
+    const storedProducts = await AsyncStorage.getItem('@natural_hair_products');
+    const existingProducts = storedProducts ? JSON.parse(storedProducts) : [];
+
+    // Create the new product
+    const newProduct = {
+      id: Date.now().toString(),
+      productName: productName.trim(),
+      brandName: brandName.trim(),
+      selectedCategory,
+      productNotes,
+    };
+
+    // Add it to the existing products and save
+    const updatedProducts = [...existingProducts, newProduct];
+
+    await AsyncStorage.setItem(
+      '@natural_hair_products',
+      JSON.stringify(updatedProducts)
+    );
+
+    Alert.alert('Success', 'Your product has been saved!', [
+      {
+        text: 'OK',
+        onPress: () => navigation.goBack(),
+      },
+    ]);
+  } catch (error) {
+    Alert.alert('Error', 'Something went wrong while saving your product.');
+    console.log(error);
+  }
+};
   return (
       <View style={styles.container}>
          <Text style={styles.title}>Product Details</Text>
     <View>
+
+      
+
+
       <Text style={styles.label}>Product Name *</Text>
       <TextInput style={styles.input}
       value={productName}
@@ -38,8 +97,45 @@ export default function AddProductForm() {
       placeholder="SheaMoisture"
       />
     </View>
+<Text style={styles.label}>Product Category</Text>
 
-{/* Make sure to add 'Product Category' and 'Product Type' */}
+<View>
+
+  {/* Dropdown button */}
+  <Pressable
+    style={styles.dropdownButton}
+    onPress={() => setDropdownVisible(!dropdownVisible)}
+  >
+    <Text style={styles.dropdownText}>
+      {selectedCategory || 'Select a category'}
+    </Text>
+
+    <Text>⌄</Text>
+  </Pressable>
+
+  {/* Dropdown options */}
+  {dropdownVisible && (
+    <View style={styles.dropdownList}>
+
+      {categories.map((category) => (
+        <Pressable
+          key={category}
+          style={styles.dropdownItem}
+          onPress={() => {
+            setSelectedCategory(category);
+            setDropdownVisible(false);
+          }}
+        >
+          <Text style={styles.dropdownItemText}>
+            {category}
+          </Text>
+        </Pressable>
+      ))}
+
+    </View>
+  )}
+
+</View>
 
 
       <View>
@@ -48,8 +144,21 @@ export default function AddProductForm() {
       value={productNotes}
       onChangeText={setProductNotes}
       placeholder="What do you think about this product?"
+      multiline={true}
+      numberOfLines={4}
+      textAlignVertical="top"
+
       />
     </View>
+
+   <Pressable
+  style={({ pressed }) => [styles.saveButton,
+    pressed && styles.saveButtonPressed,]}
+  onPress={handleSave}>
+  <Text style={styles.saveButtonText}>Save Product</Text>
+</Pressable>
+
+
     </View>
   );
 }
@@ -58,24 +167,75 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#c0c79e",
-    
+    padding: 20,
   },
 
   title: {
     fontSize: 24,
     fontFamily: "PlayfairDisplay_700Bold",
     textAlign: 'center',
-   
   },
 
-  input:{
-  fontSize: 17,
-  backgroundColor: "#FAF9F6",
-  padding: 12,
-  borderRadius: 12,
+  input: {
+    fontSize: 17,
+    backgroundColor: "#FAF9F6",
+    padding: 12,
+    borderRadius: 12,
   },
 
-  label:{
+  label: {
     fontSize: 21,
   },
+
+  dropdownButton: {
+    backgroundColor: "#FAF9F6",
+    borderWidth: 1,
+    borderColor: '#D3D3D3',
+    borderRadius: 10,
+    padding: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  dropdownText: {
+    fontSize: 17,
+    color: '#333333',
+  },
+
+  dropdownList: {
+    backgroundColor: "#FAF9F6",
+    borderWidth: 1,
+    borderColor: '#D3D3D3',
+    borderRadius: 10,
+    marginTop: 5,
+    overflow: 'hidden',
+  },
+
+  dropdownItem: {
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEEEEE',
+  },
+
+  dropdownItemText: {
+    fontSize: 14,
+    color: '#333333',
+  },
+  saveButton: {
+  backgroundColor: '#8FA382',
+  padding: 15,
+  borderRadius: 12,
+  alignItems: 'center',
+  marginTop: 20,
+},
+
+saveButtonText: {
+  fontSize: 17,
+  fontWeight: 'bold',
+  color: '#FFFFFF',
+},
+saveButtonPressed: {
+  backgroundColor: '#657A5C'},
 });
