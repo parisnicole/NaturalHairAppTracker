@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import {
   PlayfairDisplay_400Regular,PlayfairDisplay_700Bold, useFonts,} from "@expo-google-fonts/playfair-display";
-import { Pressable, StyleSheet, Text, View, ScrollView } from "react-native";
+import { Pressable, StyleSheet, Text, View, ScrollView, Alert } from "react-native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -9,7 +9,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 export default function ProductsScreen({ navigation }) {
 
   const [products, setProducts] = useState([]);
-
+ 
 useFocusEffect(
   useCallback(() => {
     const loadProducts = async () => {
@@ -32,6 +32,49 @@ useFocusEffect(
   }, [])
 );
 
+// Deletes a product from the collection
+const handleDeleteProduct = (productId) => {
+  Alert.alert(
+    'Confirm Action',
+    'Are you sure you want to delete?',
+    [
+      {
+        text: 'No',
+        onPress: () => {
+          // Do nothing; keep the product.
+        },
+        style: 'cancel',
+      },
+      {
+        text: 'Yes',
+        onPress: async () => {
+         try {
+    // Removes a product from the products array
+    const updatedProducts = products.filter(
+      (product) => product.id !== productId
+    );
+
+    // Saves the updated products to AsyncStorage
+    await AsyncStorage.setItem(
+      '@natural_hair_products',
+      JSON.stringify(updatedProducts)
+    );
+
+    // Updates screen
+    setProducts(updatedProducts);
+
+  } catch (error) {
+    console.log('Error deleting product:', error);
+  }
+        },
+        style: 'destructive',
+      },
+    ],
+    { cancelable: true }
+  );
+};
+  
+
   // Loads custom fonts
   const [fontsLoaded] = useFonts({
     PlayfairDisplay_400Regular,
@@ -52,8 +95,6 @@ useFocusEffect(
     </View>
   
 
-      
-
       {/* Add Product button */}
      <Pressable
   style={styles.addProductButton}
@@ -62,6 +103,8 @@ useFocusEffect(
   <Text style={styles.addProductButtonText}>
     + Add New Product
 </Text>
+
+
 
 </Pressable>
  <Text style={styles.categoriesHeading}>Categories</Text>
@@ -112,12 +155,23 @@ useFocusEffect(
                   {product.productNotes}
                 </Text>
               ) : null}
-          {/* Delete Button (trashcan icon) */}
-                 <Pressable
-              style={styles.deleteProductButton}>
-             <Ionicons name="trash" size={26} color="red" />
 
-            </Pressable>
+      {/* Edit Button (pencil and box icon) */}        
+<Pressable
+  style={styles.editProductButton}
+  onPress={() => handleEditProduct(product.id)}
+>
+  <Ionicons name="create-outline" size={26} color="black" />
+</Pressable>
+              
+
+              {/* Delete Button (trashcan icon) */}
+<Pressable
+  style={styles.deleteProductButton}
+  onPress={() => handleDeleteProduct(product.id)}
+>
+  <Ionicons name="trash" size={26} color="red" />
+</Pressable>
             </View>
           ))
         )}
@@ -233,9 +287,17 @@ emptyMessage: {
   marginTop: 5,
 },
 
-// Delete product button
+// Delete product button styling
 deleteProductButton: {
 alignSelf: 'flex-end',
 padding: 3,
 },
+
+// Edit product button styling
+editProductButton: {
+ position: 'absolute',
+    right: 5,
+    padding: 10,
+    borderRadius: 20,
+}
 });
