@@ -15,12 +15,15 @@ const categories = [
   'Heat Protectant',
 ];
 
-export default function AddProductForm({ navigation }) {
-  const [productName, setProductName] = useState('');
-  const [brandName, setBrandName] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
+export default function AddProductForm({ navigation, route }) {
+
+  const productToEdit = route.params?.product;
+  const [productName, setProductName] = useState(productToEdit?.productName || '');
+
+  const [selectedCategory, setSelectedCategory] = useState(productToEdit?.selectedCategory || '');
+  const [brandName, setBrandName] = useState(productToEdit?.brandName || '');
   const [dropdownVisible, setDropdownVisible] = useState(false);
-  const [productNotes, setProductNotes] = useState('');
+  const [productNotes, setProductNotes] = useState(productToEdit?.productNotes || '');
 
  // Loads custom fonts
   const [fontsLoaded] = useFonts({
@@ -38,6 +41,7 @@ const handleSave = async () => {
   // Check that required fields are filled in
   if (!productName.trim() || !brandName.trim()) {
     Alert.alert('Missing information', 'Please enter a product name and brand.');
+
     return;
   }
 
@@ -74,9 +78,14 @@ const handleSave = async () => {
     console.log(error);
   }
 };
+
+
+
   return (
       <View style={styles.container}>
-         <Text style={styles.title}>Product Details</Text>
+         <Text style={styles.title}>
+         {productToEdit ? 'Edit Product' : 'Product Details'}
+         </Text>
     <View>
 
       
@@ -155,7 +164,9 @@ const handleSave = async () => {
   style={({ pressed }) => [styles.saveButton,
     pressed && styles.saveButtonPressed,]}
   onPress={handleSave}>
-  <Text style={styles.saveButtonText}>Save Product</Text>
+  <Text style={styles.saveButtonText}>
+    {productToEdit ? 'Save Changes' : 'Save Product'}
+    </Text>
 </Pressable>
 
 

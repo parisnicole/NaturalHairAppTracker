@@ -73,6 +73,14 @@ const handleDeleteProduct = (productId) => {
     { cancelable: true }
   );
 };
+
+// Edit product (directs to AddProductForm)
+const handleEditProduct = (product) => {
+  navigation.navigate('AddProductForm', {
+  product: product,
+
+  });
+};
   
 
   // Loads custom fonts
@@ -159,7 +167,7 @@ const handleDeleteProduct = (productId) => {
       {/* Edit Button (pencil and box icon) */}        
 <Pressable
   style={styles.editProductButton}
-  onPress={() => handleEditProduct(product.id)}
+  onPress={() => handleEditProduct(product)}
 >
   <Ionicons name="create-outline" size={26} color="black" />
 </Pressable>
