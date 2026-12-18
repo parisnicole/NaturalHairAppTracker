@@ -9,6 +9,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 export default function ProductsScreen({ navigation }) {
 
   const [products, setProducts] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('All');
  
 useFocusEffect(
   useCallback(() => {
@@ -81,6 +82,11 @@ const handleEditProduct = (product) => {
 
   });
 };
+const filteredProducts = selectedCategory === 'All'
+  ? products
+  : products.filter(
+      (product) => product.selectedCategory === selectedCategory
+    );
   
 
   // Loads custom fonts
@@ -115,36 +121,71 @@ const handleEditProduct = (product) => {
 
 
 </Pressable>
- <Text style={styles.categoriesHeading}>Categories</Text>
- 
- <View style={styles.categoryContainer}>
-   <View style={styles.categoryItem}>
-  <Text style={styles.categoryText}>Shampoo</Text>
-  </View>
-   <View style={styles.categoryItem}>
-  <Text style={styles.categoryText}>Conditioner</Text>
-  </View>
-  <View style={styles.categoryItem}>
-  <Text style={styles.categoryText}>Styling Products</Text>
-  </View>
-  <View style={styles.categoryItem}>
-  <Text style={styles.categoryText}>Oils</Text>
-  </View>
-   <View style={styles.categoryItem}>
-  <Text style={styles.categoryText}>Heat Protectant</Text>
-  </View>
+<View style={styles.categoryContainer}>
+
+  <Pressable
+    style={[styles.categoryItem, selectedCategory === 'All' && styles.selectedCategoryItem]}
+    onPress={() => setSelectedCategory('All')}
+  >
+    <Text style={styles.categoryText}>All</Text>
+  </Pressable>
+
+  <Pressable
+    style={[styles.categoryItem, selectedCategory === 'Shampoo' && styles.selectedCategoryItem]}
+    onPress={() => setSelectedCategory('Shampoo')}
+  >
+    <Text style={styles.categoryText}>Shampoo</Text>
+  </Pressable>
+
+  <Pressable
+    style={[styles.categoryItem, selectedCategory === 'Conditioner' && styles.selectedCategoryItem]}
+    onPress={() => setSelectedCategory('Conditioner')}
+  >
+    <Text style={styles.categoryText}>Conditioner</Text>
+  </Pressable>
+
+  <Pressable
+    style={[styles.categoryItem, selectedCategory === 'Leave-in Conditioner' && styles.selectedCategoryItem]}
+    onPress={() => setSelectedCategory('Leave-in Conditioner')}
+  >
+    <Text style={styles.categoryText}>Leave-in Conditioner</Text>
+  </Pressable>
+
+  <Pressable
+    style={[styles.categoryItem, selectedCategory === 'Styling' && styles.selectedCategoryItem]}
+    onPress={() => setSelectedCategory('Styling')}
+  >
+    <Text style={styles.categoryText}>Styling</Text>
+  </Pressable>
+
+  <Pressable
+    style={[styles.categoryItem, selectedCategory === 'Oils' && styles.selectedCategoryItem]}
+    onPress={() => setSelectedCategory('Oils')}
+  >
+    <Text style={styles.categoryText}>Oils</Text>
+  </Pressable>
+
+  <Pressable
+    style={[styles.categoryItem, selectedCategory === 'Heat Protectant' && styles.selectedCategoryItem]}
+    onPress={() => setSelectedCategory('Heat Protectant')}
+  >
+    <Text style={styles.categoryText}>Heat Protectant</Text>
+  </Pressable>
+
 </View>
 
  {/* Saved Products */}
       <Text style={styles.productsHeading}>My Collection</Text>
 
       <View style={styles.productList}>
-        {products.length === 0 ? (
+        {filteredProducts.length === 0 ? (
           <Text style={styles.emptyMessage}>
-            No products added yet. Start building your collection!
+           {selectedCategory === 'All'
+      ? 'No products added yet. Start building your collection!'
+      : `No ${selectedCategory} products found.`}
           </Text>
         ) : (
-          products.map((product) => (
+          filteredProducts.map((product) => (
             <View key={product.id} style={styles.productCard}>
               <Text style={styles.productName}>
                 {product.productName}
@@ -307,5 +348,10 @@ editProductButton: {
     right: 5,
     padding: 10,
     borderRadius: 20,
-}
+},
+selectedCategoryItem: {
+  backgroundColor: '#8FA382',
+  borderWidth: 1,
+  borderColor: '#657A5C',
+},
 });

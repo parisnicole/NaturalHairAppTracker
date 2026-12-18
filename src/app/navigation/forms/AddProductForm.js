@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Pressable, Alert } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Pressable, Alert, Keyboard } from 'react-native';
 import {
   PlayfairDisplay_400Regular,PlayfairDisplay_700Bold, useFonts,} from "@expo-google-fonts/playfair-display";
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -10,7 +10,7 @@ const categories = [
   'Shampoo',
   'Conditioner',
   'Leave-in Conditioner',
-  'Styling Products',
+  'Styling',
   'Oils',
   'Heat Protectant',
 ];
@@ -50,24 +50,38 @@ const handleSave = async () => {
     const storedProducts = await AsyncStorage.getItem('@natural_hair_products');
     const existingProducts = storedProducts ? JSON.parse(storedProducts) : [];
 
-    // Create the new product
-    const newProduct = {
-      id: Date.now().toString(),
+    // Create the product object
+    const updatedProduct = {
+       id: productToEdit ? productToEdit.id : Date.now().toString(),
       productName: productName.trim(),
       brandName: brandName.trim(),
       selectedCategory,
       productNotes,
     };
 
-    // Add it to the existing products and save
+    let updatedProducts;
+
+    if (productToEdit) {
+  // Update existing product
+  updatedProducts = existingProducts.map((product) =>
+    product.id === updatedProduct.id ? updatedProduct : product
+  );
+    } else {
+ // Add a new product
     const updatedProducts = [...existingProducts, newProduct];
+    }
+
+   
 
     await AsyncStorage.setItem(
       '@natural_hair_products',
       JSON.stringify(updatedProducts)
     );
 
-    Alert.alert('Success', 'Your product has been saved!', [
+    Alert.alert('Success', productToEdit ? 
+      'Your product has been updated!'
+    : 'Your product has been saved!',
+  [
       {
         text: 'OK',
         onPress: () => navigation.goBack(),
@@ -145,6 +159,13 @@ const handleSave = async () => {
   )}
 
 </View>
+
+<Pressable
+  onPress={() => Keyboard.dismiss()}
+  style={styles.doneButton}
+>
+  <Text style={styles.doneButtonText}> Done ✓</Text>
+</Pressable>
 
 
       <View>
@@ -242,6 +263,8 @@ const styles = StyleSheet.create({
   marginTop: 20,
 },
 
+
+
 saveButtonText: {
   fontSize: 17,
   fontWeight: 'bold',
@@ -249,4 +272,17 @@ saveButtonText: {
 },
 saveButtonPressed: {
   backgroundColor: '#657A5C'},
+doneButton: {
+  alignSelf: 'flex-end',
+  paddingVertical: 2,
+  paddingHorizontal: 2,
+  marginBottom: 2,
+},
+
+doneButtonText: {
+  color: '#657A5C',
+  fontSize: 18,
+  fontWeight: 'bold',
+},
+  
 });
